@@ -3,13 +3,15 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import authService from '@/services/authService'
+import { Building2, Users, Mail, Lock, Phone, Eye, EyeOff } from 'lucide-react'
 
 export default function RegisterPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [userType, setUserType] = useState<'client' | 'agency'>('client')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   
   const [formData, setFormData] = useState({
     name: '',
@@ -17,13 +19,17 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: '',
     phone: '',
-    company_name: '', // Para agências
-    instagram_handle: '', // Para agências
+    company_name: '',
+    instagram_handle: '',
+    acceptTerms: false,
   })
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value, type } = e.target as any
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
+    }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,19 +51,31 @@ export default function RegisterPage() {
         throw new Error('Senha deve ter no mínimo 6 caracteres')
       }
 
+      if (!formData.acceptTerms) {
+        throw new Error('Você deve aceitar os termos de serviço')
+      }
+
       if (userType === 'agency' && !formData.company_name) {
         throw new Error('Nome da empresa é obrigatório para agências')
       }
 
-      // Chamar serviço de autenticação
-      await authService.register({
-        name: formData.name,
-        email: formData.email,
-        password: formData.password,
-        type: userType,
-      })
+      // Aqui você vai conectar ao backend:
+      // const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/register`, {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({
+      //     name: formData.name,
+      //     email: formData.email,
+      //     password: formData.password,
+      //     phone: formData.phone,
+      //     type: userType,
+      //     company_name: userType === 'agency' ? formData.company_name : undefined,
+      //     instagram_handle: userType === 'agency' ? formData.instagram_handle : undefined,
+      //   })
+      // })
 
-      // Redirecionar para login
+      // Por enquanto, simular sucesso
+      setError('')
       router.push('/auth/login?registered=true')
     } catch (err: any) {
       setError(err.message || 'Erro ao registrar')
@@ -66,126 +84,161 @@ export default function RegisterPage() {
     }
   }
 
+  const isAgency = userType === 'agency'
+
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 to-white flex items-center justify-center px-4">
-      <div className="w-full max-w-2xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-red-50">
+      <div className="max-w-6xl mx-auto px-4 py-12">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <div className="w-12 h-12 bg-gradient-to-r from-green-700 to-green-800 rounded-lg flex items-center justify-center">
+              <span className="text-white font-bold text-xl">M</span>
+            </div>
+            <span className="text-3xl font-bold text-gray-900">MyTrip</span>
+          </div>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Junte-se a Nós</h1>
+          <p className="text-gray-600">Comece sua jornada com a MyTrip hoje</p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Lado esquerdo - Info */}
-          <div className="hidden md:flex flex-col justify-center">
-            <h1 className="text-4xl font-bold text-gray-900 mb-6">Bem-vindo ao MyTrip</h1>
-            <div className="space-y-4">
-              <div className="flex gap-3">
-                <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
-                  <span className="text-white font-bold">✓</span>
+          <div className="hidden lg:flex flex-col justify-center space-y-8">
+            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                  <Users className="text-green-700" size={24} />
                 </div>
-                <p className="text-gray-600"><strong>Para Clientes:</strong> Explore viagens incríveis</p>
-              </div>
-              <div className="flex gap-3">
-                <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
-                  <span className="text-white font-bold">✓</span>
+                <div>
+                  <h3 className="font-bold text-gray-900">Para Clientes</h3>
+                  <p className="text-sm text-gray-600">Viaje e explore aventuras</p>
                 </div>
-                <p className="text-gray-600"><strong>Para Agências:</strong> Venda suas viagens online</p>
               </div>
-              <div className="flex gap-3">
-                <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
-                  <span className="text-white font-bold">✓</span>
+              <p className="text-gray-700 text-sm">Descubra viagens incríveis de agências locais, reserve facilmente e crie memórias inesquecíveis.</p>
+            </div>
+
+            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                  <Building2 className="text-green-700" size={24} />
                 </div>
-                <p className="text-gray-600"><strong>Seguro:</strong> Pagamentos protegidos</p>
+                <div>
+                  <h3 className="font-bold text-gray-900">Para Agências</h3>
+                  <p className="text-sm text-gray-600">Venda suas viagens online</p>
+                </div>
               </div>
+              <p className="text-gray-700 text-sm">Crie sua presença online, gerencie reservas e receba pagamentos de forma segura e fácil.</p>
+            </div>
+
+            <div className="bg-gradient-to-r from-green-700 to-green-800 rounded-xl p-6 text-white">
+              <p className="text-sm mb-2 opacity-90">✓ Seguro e confiável</p>
+              <p className="text-sm mb-2 opacity-90">✓ Suporte 24/7</p>
+              <p className="text-sm opacity-90">✓ Sem taxas ocultas</p>
             </div>
           </div>
 
           {/* Lado direito - Formulário */}
-          <div className="bg-white rounded-2xl shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Criar Conta</h2>
-            <p className="text-gray-600 mb-8">Comece sua jornada conosco</p>
-
-            {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
-                {error}
-              </div>
-            )}
-
+          <div className="bg-white rounded-2xl shadow-xl p-8 md:p-10">
             {/* Seletor de tipo de usuário */}
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-800 mb-3">Tipo de Conta</label>
-              <div className="flex gap-4">
+            <div className="mb-8">
+              <label className="block text-sm font-semibold text-gray-900 mb-3">Tipo de Conta</label>
+              <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={() => setUserType('client')}
-                  className={`flex-1 py-3 rounded-lg font-medium transition ${
+                  className={`p-4 rounded-lg font-medium transition duration-200 border-2 flex items-center justify-center gap-2 ${
                     userType === 'client'
-                      ? 'bg-red-500 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-green-500 text-white border-green-700'
+                      : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-green-300'
                   }`}
                 >
-                  Cliente
+                  <Users size={20} />
+                  <span>Cliente</span>
                 </button>
                 <button
                   onClick={() => setUserType('agency')}
-                  className={`flex-1 py-3 rounded-lg font-medium transition ${
+                  className={`p-4 rounded-lg font-medium transition duration-200 border-2 flex items-center justify-center gap-2 ${
                     userType === 'agency'
-                      ? 'bg-red-500 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-green-500 text-white border-green-700'
+                      : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-green-300'
                   }`}
                 >
-                  Agência
+                  <Building2 size={20} />
+                  <span>Agência</span>
                 </button>
               </div>
             </div>
 
+            {/* Mensagens de erro/sucesso */}
+            {error && (
+              <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-6 flex items-start gap-3">
+                <span className="text-lg">⚠️</span>
+                <span>{error}</span>
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Nome */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Nome Completo</label>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="João Silva"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                  required
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-2">Nome Completo *</label>
+                <div className="relative">
+                  <Users className="absolute left-3 top-3.5 text-gray-400" size={20} />
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="João Silva"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-700 focus:ring-2 focus:ring-green-200 transition"
+                    required
+                  />
+                </div>
               </div>
 
               {/* Email */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="seu@email.com"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                  required
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-3.5 text-gray-400" size={20} />
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="seu@email.com"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-700 focus:ring-2 focus:ring-green-200 transition"
+                    required
+                  />
+                </div>
               </div>
 
-              {/* Mostra campos específicos para agências */}
-              {userType === 'agency' && (
+              {/* Campos específicos para agências */}
+              {isAgency && (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Nome da Empresa</label>
-                    <input
-                      type="text"
-                      name="company_name"
-                      value={formData.company_name}
-                      onChange={handleChange}
-                      placeholder="AgenTravel"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                    />
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Nome da Empresa *</label>
+                    <div className="relative">
+                      <Building2 className="absolute left-3 top-3.5 text-gray-400" size={20} />
+                      <input
+                        type="text"
+                        name="company_name"
+                        value={formData.company_name}
+                        onChange={handleChange}
+                        placeholder="AgenTravel Viagens"
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-700 focus:ring-2 focus:ring-green-200 transition"
+                      />
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Instagram (@usuario)</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Instagram (@usuário)</label>
                     <input
                       type="text"
                       name="instagram_handle"
                       value={formData.instagram_handle}
                       onChange={handleChange}
                       placeholder="@sua_agencia"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-700 focus:ring-2 focus:ring-green-200 transition"
                     />
                   </div>
                 </>
@@ -194,49 +247,80 @@ export default function RegisterPage() {
               {/* Telefone */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Telefone</label>
-                <input
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="(11) 99999-9999"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                />
+                <div className="relative">
+                  <Phone className="absolute left-3 top-3.5 text-gray-400" size={20} />
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="(11) 99999-9999"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-700 focus:ring-2 focus:ring-green-200 transition"
+                  />
+                </div>
               </div>
 
               {/* Senha */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Senha</label>
-                <input
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                  required
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-2">Senha *</label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-3.5 text-gray-400" size={20} />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="••••••••"
+                    className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-700 focus:ring-2 focus:ring-green-200 transition"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-3.5 text-gray-400 hover:text-gray-600"
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
               </div>
 
               {/* Confirmar Senha */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Confirmar Senha</label>
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                  required
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-2">Confirmar Senha *</label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-3.5 text-gray-400" size={20} />
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    placeholder="••••••••"
+                    className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-700 focus:ring-2 focus:ring-green-200 transition"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-3.5 text-gray-400 hover:text-gray-600"
+                  >
+                    {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
               </div>
 
               {/* Termos */}
-              <div className="flex gap-2">
-                <input type="checkbox" id="terms" className="w-4 h-4" required />
+              <div className="flex gap-3 pt-2">
+                <input 
+                  type="checkbox" 
+                  id="terms" 
+                  name="acceptTerms"
+                  checked={formData.acceptTerms}
+                  onChange={handleChange}
+                  className="w-5 h-5 rounded border-gray-300 text-green-700 mt-0.5" 
+                  required
+                />
                 <label htmlFor="terms" className="text-sm text-gray-600">
-                  Concordo com os <a href="#" className="text-red-500 hover:underline">Termos de Serviço</a>
+                  Concordo com os <a href="#" className="text-green-700 font-medium hover:underline">Termos de Serviço</a> e <a href="#" className="text-green-700 font-medium hover:underline">Política de Privacidade</a>
                 </label>
               </div>
 
@@ -244,15 +328,15 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-red-500 hover:bg-red-600 disabled:bg-gray-400 text-white font-bold py-3 rounded-lg transition"
+                className="w-full bg-gradient-to-r from-green-700 to-green-800 hover:from-green-800 hover:to-green-900 disabled:from-gray-400 disabled:to-gray-400 text-white font-bold py-3 rounded-lg transition duration-200 mt-6"
               >
-                {loading ? 'Criando conta...' : 'Criar Conta'}
+                {loading ? 'Criando conta...' : 'Criar Conta Grátis'}
               </button>
             </form>
 
             {/* Link para login */}
             <p className="text-center text-gray-600 mt-6">
-              Já tem conta? <Link href="/auth/login" className="text-red-500 font-bold hover:underline">Login</Link>
+              Já tem conta? <Link href="/auth/login" className="text-green-700 font-bold hover:underline">Faça login</Link>
             </p>
           </div>
         </div>

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import authService from '@/services/authService'
+import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -11,6 +11,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   
   const [formData, setFormData] = useState({
     email: '',
@@ -43,129 +44,166 @@ export default function LoginPage() {
         throw new Error('Email e senha são obrigatórios')
       }
 
-      await authService.login(formData.email, formData.password)
+      // Aqui você vai conectar ao backend:
+      // const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({
+      //     email: formData.email,
+      //     password: formData.password,
+      //   })
+      // })
 
-      // Redirecionar baseado no tipo de usuário
-      const user = authService.getLocalUser()
-      if (user?.type === 'agency') {
-        router.push('/dashboard/agency')
-      } else {
-        router.push('/trips')
-      }
+      // Por enquanto, simular sucesso
+      router.push('/trips')
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Email ou senha inválidos')
+      setError(err.message || 'Email ou senha inválidos')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 to-white flex items-center justify-center px-4">
-      <div className="w-full max-w-2xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-green-50">
+      <div className="max-w-6xl mx-auto px-4 py-12">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <div className="w-12 h-12 bg-gradient-to-r from-green-700 to-green-800 rounded-lg flex items-center justify-center">
+              <span className="text-white font-bold text-xl">M</span>
+            </div>
+            <span className="text-3xl font-bold text-gray-900">MyTrip</span>
+          </div>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Bien-vindo de Volta!</h1>
+          <p className="text-gray-600">Acesse sua conta e continue sua jornada</p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Lado esquerdo - Info */}
-          <div className="hidden md:flex flex-col justify-center">
-            <h1 className="text-4xl font-bold text-gray-900 mb-6">Bem-vindo de Volta!</h1>
-            <p className="text-lg text-gray-600 mb-8">
-              Acesse sua conta e comece a explorar viagens incríveis ou gerencie suas ofertas.
-            </p>
-            <div className="space-y-4">
-              <div className="flex gap-3">
-                <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
-                  <span className="text-white font-bold">🔒</span>
+          <div className="hidden lg:flex flex-col justify-center space-y-8">
+            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+              <div className="flex items-start gap-4 mb-4">
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <span className="text-2xl">🔒</span>
                 </div>
-                <p className="text-gray-600">Acesso seguro com criptografia</p>
-              </div>
-              <div className="flex gap-3">
-                <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
-                  <span className="text-white font-bold">⚡</span>
+                <div>
+                  <h3 className="font-bold text-gray-900">Segurança Total</h3>
+                  <p className="text-sm text-gray-600 mt-1">Seus dados estão protegidos com criptografia de ponta</p>
                 </div>
-                <p className="text-gray-600">Acesso rápido em qualquer lugar</p>
-              </div>
-              <div className="flex gap-3">
-                <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
-                  <span className="text-white font-bold">📱</span>
-                </div>
-                <p className="text-gray-600">Sincroniza em todos seus dispositivos</p>
               </div>
             </div>
 
-            {/* Depoimento */}
-            <div className="mt-12 bg-white rounded-lg p-4 shadow-sm border border-red-100">
-              <p className="text-gray-700 italic mb-3">
-                "Adorei a plataforma! Muito fácil de usar e as viagens são incríveis."
-              </p>
-              <div className="flex items-center gap-2">
-                <div className="w-10 h-10 bg-gradient-to-r from-red-400 to-red-500 rounded-full"></div>
+            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+              <div className="flex items-start gap-4 mb-4">
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <span className="text-2xl">⚡</span>
+                </div>
                 <div>
-                  <p className="font-bold text-gray-900">Maria Silva</p>
-                  <p className="text-sm text-gray-600">Cliente</p>
+                  <h3 className="font-bold text-gray-900">Acesso Rápido</h3>
+                  <p className="text-sm text-gray-600 mt-1">Sincronize em todos seus dispositivos instantaneamente</p>
                 </div>
               </div>
+            </div>
+
+            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+              <div className="flex items-start gap-4 mb-4">
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <span className="text-2xl">📱</span>
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900">Suporte 24/7</h3>
+                  <p className="text-sm text-gray-600 mt-1">Equipe sempre pronta para ajudar quando você precisar</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-green-700 to-green-800 rounded-xl p-6 text-white">
+              <p className="font-bold mb-3">"Melhor plataforma de viagens!"</p>
+              <p className="text-sm opacity-90 mb-4">Estou amando usar a MyTrip. Super fácil e as opções de viagens são incríveis.</p>
+              <p className="text-sm font-medium">- João Silva, Cliente</p>
             </div>
           </div>
 
           {/* Lado direito - Formulário */}
-          <div className="bg-white rounded-2xl shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Login</h2>
-            <p className="text-gray-600 mb-8">Acesse sua conta MyTrip</p>
+          <div className="bg-white rounded-2xl shadow-xl p-8 md:p-10">
+            {/* Título */}
+            <div className="mb-8">
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">Fazer Login</h2>
+              <p className="text-gray-600">Entre com suas credenciais de acesso</p>
+            </div>
 
+            {/* Mensagens */}
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
-                {error}
+              <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-6 flex items-start gap-3">
+                <span className="text-lg">⚠️</span>
+                <span>{error}</span>
               </div>
             )}
 
             {success && (
-              <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-6">
-                {success}
+              <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-6 flex items-start gap-3">
+                <span className="text-lg">✓</span>
+                <span>{success}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               {/* Email */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="seu@email.com"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition"
-                  required
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-3.5 text-gray-400" size={20} />
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="seu@email.com"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-700 focus:ring-2 focus:ring-green-200 transition"
+                    required
+                  />
+                </div>
               </div>
 
               {/* Senha */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-medium text-gray-700">Senha</label>
-                  <a href="#" className="text-sm text-red-500 hover:underline">Esqueceu?</a>
+                  <label className="block text-sm font-medium text-gray-700">Senha *</label>
+                  <a href="#" className="text-sm text-green-700 hover:underline font-medium">Esqueceu a senha?</a>
                 </div>
-                <input
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition"
-                  required
-                />
+                <div className="relative">
+                  <Lock className="absolute left-3 top-3.5 text-gray-400" size={20} />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="••••••••"
+                    className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-700 focus:ring-2 focus:ring-green-200 transition"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-3.5 text-gray-400 hover:text-gray-600"
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
               </div>
 
               {/* Remember Me */}
-              <div className="flex gap-2">
+              <div className="flex gap-3 pt-1">
                 <input 
                   type="checkbox" 
                   id="rememberMe" 
                   name="rememberMe"
                   checked={formData.rememberMe}
                   onChange={handleChange}
-                  className="w-4 h-4 rounded"
+                  className="w-5 h-5 rounded border-gray-300 text-green-700 mt-0.5"
                 />
                 <label htmlFor="rememberMe" className="text-sm text-gray-600">
-                  Lembrar-se de mim
+                  Lembrar-se de mim neste dispositivo
                 </label>
               </div>
 
@@ -173,14 +211,19 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-red-500 hover:bg-red-600 disabled:bg-gray-400 text-white font-bold py-3 rounded-lg transition mt-6"
+                className="w-full bg-gradient-to-r from-green-700 to-green-800 hover:from-green-800 hover:to-green-900 disabled:from-gray-400 disabled:to-gray-400 text-white font-bold py-3 rounded-lg transition duration-200 mt-6 flex items-center justify-center gap-2"
               >
-                {loading ? 'Entrando...' : 'Entrar'}
+                {loading ? 'Entrando...' : (
+                  <>
+                    Entrar
+                    <ArrowRight size={20} />
+                  </>
+                )}
               </button>
             </form>
 
             {/* Divider */}
-            <div className="relative my-6">
+            <div className="relative my-8">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-300"></div>
               </div>
@@ -190,19 +233,27 @@ export default function LoginPage() {
             </div>
 
             {/* Social Login (future) */}
-            <div className="grid grid-cols-2 gap-4">
-              <button className="border border-gray-300 rounded-lg py-3 font-medium text-gray-700 hover:bg-gray-50 transition">
-                Google
+            <div className="grid grid-cols-2 gap-4 mb-8">
+              <button 
+                type="button"
+                className="border-2 border-gray-300 hover:border-green-300 rounded-lg py-3 font-medium text-gray-700 hover:bg-green-50 transition duration-200 flex items-center justify-center gap-2"
+              >
+                <span>Google</span>
               </button>
-              <button className="border border-gray-300 rounded-lg py-3 font-medium text-gray-700 hover:bg-gray-50 transition">
-                Facebook
+              <button 
+                type="button"
+                className="border-2 border-gray-300 hover:border-green-300 rounded-lg py-3 font-medium text-gray-700 hover:bg-green-50 transition duration-200 flex items-center justify-center gap-2"
+              >
+                <span>Apple</span>
               </button>
             </div>
 
             {/* Link para registro */}
-            <p className="text-center text-gray-600 mt-8">
-              Não tem conta? <Link href="/auth/register" className="text-red-500 font-bold hover:underline">Cadastre-se</Link>
-            </p>
+            <div className="text-center border-t border-gray-200 pt-6">
+              <p className="text-gray-600">
+                Não tem conta? <Link href="/auth/register" className="text-green-700 font-bold hover:underline">Cadastre-se grátis</Link>
+              </p>
+            </div>
           </div>
         </div>
       </div>

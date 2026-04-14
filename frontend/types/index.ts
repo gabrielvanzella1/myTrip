@@ -13,9 +13,26 @@ export interface User {
   created_at: string
 }
 
+export interface Agency {
+  id: number
+  name: string
+  email: string
+  phone: string
+  description?: string
+  logo_url?: string
+  website?: string
+  rating?: number
+  total_trips?: number
+  established_year?: number
+  city?: string
+  created_at: string
+  updated_at: string
+}
+
 export interface Trip {
   id: number
   agency_id: number
+  agency?: Agency
   title: string
   description: string
   destination: string
